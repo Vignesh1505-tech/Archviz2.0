@@ -49,16 +49,19 @@ public class NavigationManager : MonoBehaviour
         agent.SetDestination(target.position);
     }
 
+    public BackgroundController backgroundController;
     public GameObject CeilingHolder;
     public void GoToTopView()
     {
         FirstPersonCamera.gameObject.SetActive(false);
         TopdownCamera.gameObject.SetActive(true);
         CeilingHolder.SetActive(false);
+        backgroundController.UseColor = true;
     }
 
     public void GoToFirstPersonView()
     {
+        backgroundController.UseColor = false;
         FirstPersonCamera.gameObject.SetActive(true);
         TopdownCamera.gameObject.SetActive(false);
         CeilingHolder.SetActive(true);

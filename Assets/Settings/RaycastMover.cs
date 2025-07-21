@@ -106,6 +106,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.EventSystems;
 
 public class RaycastMover : MonoBehaviour
 {
@@ -142,25 +143,46 @@ public class RaycastMover : MonoBehaviour
         HandleClickOrTouch();
     }
 
+    //     void HandleClickOrTouch()
+    //     {
+    // #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
+    //         if (Input.GetMouseButtonDown(0))
+    //         {
+    //             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+    //             Click(ray);
+    //         }
+    // #elif UNITY_ANDROID || UNITY_IOS
+    //         if (Input.touchCount > 0)
+    //         {
+    //             Touch touch = Input.GetTouch(0);
+    //             if (touch.phase == TouchPhase.Began)
+    //             {
+    //                 Ray ray = Camera.main.ScreenPointToRay(touch.position);
+    //                 Click(ray);
+    //             }
+    //         }
+    // #endif
+    //     }
+
     void HandleClickOrTouch()
     {
-#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
-        if (Input.GetMouseButtonDown(0))
+    #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
+        if (Input.GetMouseButtonDown(0) && !EventSystem.current.IsPointerOverGameObject())
         {
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             Click(ray);
         }
-#elif UNITY_ANDROID || UNITY_IOS
+    #elif UNITY_ANDROID || UNITY_IOS
         if (Input.touchCount > 0)
         {
             Touch touch = Input.GetTouch(0);
-            if (touch.phase == TouchPhase.Began)
+            if (touch.phase == TouchPhase.Began && !EventSystem.current.IsPointerOverGameObject(touch.fingerId))
             {
                 Ray ray = Camera.main.ScreenPointToRay(touch.position);
                 Click(ray);
             }
         }
-#endif
+    #endif
     }
 
     public void Click(Ray ray)
