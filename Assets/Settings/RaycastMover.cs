@@ -167,7 +167,7 @@ public class RaycastMover : MonoBehaviour
     void HandleClickOrTouch()
     {
     #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
-        if (Input.GetMouseButtonDown(0) && !EventSystem.current.IsPointerOverGameObject())
+        if (Input.GetMouseButtonDown(0) && !EventSystem.current.IsPointerOverGameObject(-1))
         {
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             Click(ray);
