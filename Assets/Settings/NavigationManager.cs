@@ -161,22 +161,35 @@ public class NavigationManager : MonoBehaviour
         agent.SetDestination(target.position);
     }
 
+<<<<<<< HEAD
+=======
+    public BackgroundController backgroundController;
+    public GameObject CeilingHolder;
+>>>>>>> 4d916eebd2b8f4e844eaaf065c4ab2d6f4b8f2e9
     public void GoToTopView()
     {
         FirstPersonCamera.SetActive(false);
         TopdownCamera.SetActive(true);
         CeilingHolder.SetActive(false);
         backgroundController.UseColor = true;
+<<<<<<< HEAD
 
         if (raycastMover != null)
             raycastMover.isTopViewActive = true;
+=======
+>>>>>>> 4d916eebd2b8f4e844eaaf065c4ab2d6f4b8f2e9
     }
 
     public void GoToFirstPersonView()
     {
         backgroundController.UseColor = false;
+<<<<<<< HEAD
         FirstPersonCamera.SetActive(true);
         TopdownCamera.SetActive(false);
+=======
+        FirstPersonCamera.gameObject.SetActive(true);
+        TopdownCamera.gameObject.SetActive(false);
+>>>>>>> 4d916eebd2b8f4e844eaaf065c4ab2d6f4b8f2e9
         CeilingHolder.SetActive(true);
 
         if (raycastMover != null)

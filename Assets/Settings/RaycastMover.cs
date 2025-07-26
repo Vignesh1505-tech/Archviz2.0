@@ -145,17 +145,36 @@ public class RaycastMover : MonoBehaviour
             HandleClickOrTouch();
     }
 
+    //     void HandleClickOrTouch()
+    //     {
+    // #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
+    //         if (Input.GetMouseButtonDown(0))
+    //         {
+    //             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+    //             Click(ray);
+    //         }
+    // #elif UNITY_ANDROID || UNITY_IOS
+    //         if (Input.touchCount > 0)
+    //         {
+    //             Touch touch = Input.GetTouch(0);
+    //             if (touch.phase == TouchPhase.Began)
+    //             {
+    //                 Ray ray = Camera.main.ScreenPointToRay(touch.position);
+    //                 Click(ray);
+    //             }
+    //         }
+    // #endif
+    //     }
+
     void HandleClickOrTouch()
     {
-#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
-        if (Input.GetMouseButtonDown(0) && !EventSystem.current.IsPointerOverGameObject(-1))
     #if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
         if (Input.GetMouseButtonDown(0) && !EventSystem.current.IsPointerOverGameObject(-1))
         {
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             Click(ray);
         }
-#elif UNITY_ANDROID || UNITY_IOS
+    #elif UNITY_ANDROID || UNITY_IOS
         if (Input.touchCount > 0)
         {
             Touch touch = Input.GetTouch(0);
@@ -165,7 +184,7 @@ public class RaycastMover : MonoBehaviour
                 Click(ray);
             }
         }
-#endif
+    #endif
     }
 
     public void Click(Ray ray)
