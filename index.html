@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/brands.min.css" integrity="sha512-58P9Hy7II0YeXLv+iFiLCv1rtLW47xmiRpC1oFafeKNShp8V5bKV/ciVtYqbk2YfxXQMt58DjNfkXFOn62xE+g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>My project</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+
+  <!-- ───────────  ALL styles live here so the file is totally self‑contained  ─────────── -->
+  <style>
+    html,body{margin:0;padding:0;width:100vw;height:100vh;background: url("TemplateData/background.png") no-repeat center center;
+  background-size: cover;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+    .hidden{display:none}
+
+    /* Unity container ------------------------------------------------------- */
+    #unity-container{position:relative;width:100vw;height:100vh}
+    #unity-container.hidden{display:none}
+    #unity-canvas{width:100%;height:100%}
+
+    /* Overlay splash -------------------------------------------------------- */
+    #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.8);z-index:9999;transition:opacity .6s}
+    #overlay.fade{opacity:0;pointer-events:none}
+
+    .prompt{text-align:center;max-width:90vw;color:#fff}
+    .tap-icon{margin:0 auto 1.4rem;width:220px;aspect-ratio:1; background-color:white ;display: flex; justify-content: center;align-content: center;align-items: center; border-radius: 50%;}
+    .tap-icon svg{width:60%;height:60%;display: flex;justify-content: center;align-content: center;}
+    .rotate-icon{margin:0 auto 2rem;width:180px;aspect-ratio:1}
+    .rotate-icon svg{width:100%;height:100%}
+    .cta{font-size:1.25rem;line-height:1.3;font-weight:500}
+    .cta span{font-weight:600}
+    h2{margin:.5rem 0 1rem;font-size:1.3rem;letter-spacing:.04em}
+    .msg{max-width:28ch;margin:0 auto 1.6rem;font-size:.95rem;color:#cacaca}
+    .btn{padding:.9rem 2.4rem;font-size:1rem;border:2px solid #03ffe2;border-radius:45px;background:transparent;color:#03ffe2;cursor:pointer;transition:background .25s,color .25s}
+    .btn:hover{background:#03ffe2;color:#000}
+    #mobilePrompt{display:none}
+
+    /* mini progress bar (you can style further or use Unity's defaults) */
+    #unity-loading-bar{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#fff}
+    #unity-progress-bar-empty{width:280px;height:14px;border:1px solid #999;margin-top:.8rem;position:relative}
+    #unity-progress-bar-full{background:#03ffe2;width:0;height:100%}
+
+    /* media query */
+    @media (max-width: 900px) and (orientation: portrait) {
+  #desktopPrompt { display: none;  }   /* hide “Click to load” */
+  #mobilePrompt  { display: block; }   /* show “Rotate device” */
+}
+
+/* ───── Everything else (landscape or wider) ───── */
+@media (min-width: 901px), (orientation: landscape) {
+  #desktopPrompt { display: block; }   /* normal desktop prompt */
+  #mobilePrompt  { display: none;  }   /* keep rotate prompt hidden */
+}
+  </style>
+
+  <link rel="icon" href="TemplateData/favicon.ico" />
+</head>
+<body>
+
+<!-- ─────────────────────────  SPLASH UI  ────────────────────────── -->
+<div id="overlay">
+  <!-- Desktop / landscape prompt -->
+  <div id="desktopPrompt" class="prompt">
+    <div class="tap-icon">
+      <svg width="800px" height="800px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+              
+<path fill="#444" d="M13.5 2.4c-0.4-0.4-1-0.5-1.5-0.3 0-0.3-0.1-0.6-0.4-0.9-0.2-0.2-0.6-0.4-1.1-0.4-0.3 0-0.5 0.1-0.7 0.1 0-0.2-0.1-0.3-0.2-0.5-0.5-0.6-1.5-0.6-2 0-0.2 0.2-0.4 0.4-0.4 0.6-0.2 0-0.4-0.1-0.6-0.1-0.5 0-0.8 0.2-1.1 0.5-0.5 0.5-0.5 1.3-0.5 1.3v3.8c-0.3-0.3-0.8-0.8-1.5-0.8-0.2 0-0.5 0.1-0.7 0.2-0.4 0.2-0.6 0.5-0.7 0.9-0.3 1 0.6 2.4 0.6 2.5 0.1 0.1 1.2 2.7 2.2 3.8 1 1.2 2.1 1.9 4.9 1.9 2.9 0 4.2-1.6 4.2-5.1v-5.5c0-0.1 0.1-1.3-0.5-2zM8 2c0-0.3-0.1-1 0.5-1 0.5 0 0.5 0.5 0.5 1v4c0 0.3 0.2 0.5 0.5 0.5s0.5-0.2 0.5-0.5v-3.8c0 0 0-0.4 0.5-0.4 0.6 0 0.5 0.9 0.5 0.9v3.3c0 0.3 0.2 0.5 0.5 0.5s0.5-0.2 0.5-0.5v-2.4c0-0.1 0-0.6 0.5-0.6s0.5 1 0.5 1v5.9c0 3.4-1.3 4.1-3.2 4.1-2.4 0-3.3-0.5-4.1-1.6-0.9-1-2.1-3.6-2.1-3.7-0.3-0.3-0.7-1.2-0.6-1.6 0-0.1 0.1-0.2 0.2-0.3 0.1 0 0.2-0.1 0.2-0.1 0.4 0 0.8 0.5 0.9 0.7l0.6 0.9c0.1 0.2 0.4 0.3 0.6 0.2 0.4 0 0.5-0.2 0.5-0.4v-5.2c0-0.4 0-1 0.5-1 0.4 0 0.5 0.3 0.5 0.8v3.3c0 0.3 0.2 0.5 0.5 0.5s0.5-0.2 0.5-0.5z"></path>
+</svg>
+    </div>
+    <p class="cta">Click here to load<br /><span>your Virtual World</span></p>
+  </div>
+
+  <!-- Mobile‑PORTRAIT prompt -->
+  <div id="mobilePrompt" class="prompt">
+    <div class="rotate-icon">
+      <svg viewBox="0 0 140 140" aria-hidden="true">
+        <rect x="35" y="45" width="70" height="40" rx="6" fill="none" stroke="white" stroke-width="4" />
+        <path d="M90 32a55 55 0 0 0-78 33" fill="none" stroke="white" stroke-width="4" marker-end="url(#arrow)" />
+        <path d="M50 108a55 55 0 0 0 78-33" fill="none" stroke="white" stroke-width="4" marker-end="url(#arrow)" />
+        <defs>
+          <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0 0 L6 3 L0 6 Z" fill="white" />
+          </marker>
+        </defs>
+      </svg>
+    </div>
+    <h2>PLEASE ROTATE YOUR DEVICE</h2>
+    <p class="msg">We don’t support portrait mode.<br />Please switch to landscape mode for the best experience.</p>
+    <button id="rotateBtn" class="btn">Click to Rotate</button>
+  </div>
+</div>
+
+<!-- ─────────────────────────  UNITY MOUNT  ───────────────────────── -->
+<div id="unity-container" class="unity-desktop hidden">
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+  <div id="unity-loading-bar">
+    <div id="unity-logo"></div>
+    <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+  </div>
+
+  <div id="unity-warning"></div>
+  <div id="unity-footer">
+    <div id="unity-logo-title-footer"></div>
+    <div id="unity-fullscreen-button"></div>
+    <div id="unity-build-title">My project</div>
+  </div>
+</div>
+
+<!-- ─────────────────────────  SCRIPT SECTION  ────────────────────── -->
+<script>
+  /* ---------- basic helper to show warnings the Unity way ---------- */
+  function unityShowBanner(msg, type) {
+    const warningBanner = document.getElementById("unity-warning");
+    function update() { warningBanner.style.display = warningBanner.children.length ? "block" : "none"; }
+    const div = document.createElement("div");
+    div.innerHTML = msg;
+    warningBanner.appendChild(div);
+    if (type === "error") div.style = "background:red;padding:10px;";
+    else {
+      if (type === "warning") div.style = "background:yellow;padding:10px;";
+      setTimeout(() => { warningBanner.removeChild(div); update(); }, 5000);
+    }
+    update();
+  }
+
+  /* ---------- Unity build configuration --------------------------- */
+  const buildUrl = "Build"; // adjust if you renamed the folder
+  const loaderUrl = buildUrl + "/Myout.loader.js";
+  const config = {
+    dataUrl:        buildUrl + "/Myout.data.unityweb",
+    frameworkUrl:   buildUrl + "/Myout.framework.js.unityweb",
+    codeUrl:        buildUrl + "/Myout.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "My project",
+    productVersion: "0.1.0",
+    showBanner: unityShowBanner,
+  };
+
+  const canvas         = document.getElementById("unity-canvas");
+  const overlay        = document.getElementById("overlay");
+  const desktopPrompt  = document.getElementById("desktopPrompt");
+  const mobilePrompt   = document.getElementById("mobilePrompt");
+  const rotateBtn      = document.getElementById("rotateBtn");
+  const unityContainer = document.getElementById("unity-container");
+  console.log(navigator.userAgent, "Navigator agent")
+  const isMobile       = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+  /* ---------- SPAWN UNITY only when requested ---------------------- */
+  function startUnity () {
+    overlay.classList.add("fade");      // fade splash away
+    unityContainer.classList.remove("hidden");
+    document.getElementById("unity-loading-bar").style.display = "block";
+
+    const script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = () => {
+      createUnityInstance(canvas, config, (progress) => {
+        document.getElementById("unity-progress-bar-full").style.width = 100 * progress + "%";
+      }).then((instance) => {
+        document.getElementById("unity-loading-bar").style.display = "none";
+        document.getElementById("unity-fullscreen-button").onclick = () => instance.SetFullscreen(1);
+      }).catch((message) => alert(message));
+    };
+    document.body.appendChild(script);
+  }
+
+  /* ---------- desktop / already‑landscape path --------------------- */
+  function handleDesktop () {
+    //  mobilePrompt.style.display  = "none";
+    //   desktopPrompt.style.display = "block";
+    overlay.addEventListener("click", startUnity, { once:true });
+  }
+
+  /* ---------- mobile‑portrait path -------------------------------- */
+  function handleMobilePortrait () {
+    // desktopPrompt.style.display = "none";
+    // mobilePrompt.style.display  = "block";
+
+    rotateBtn.addEventListener("click", async () => {
+      // 1) ask for full‑screen (must be inside user gesture)
+      const root = document.documentElement;
+      if      (root.requestFullscreen)       await root.requestFullscreen();
+      else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
+
+      // 2) try orientation lock where supported
+      try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape"); } catch(e) {
+        console.log(e, "error while try to rotate")
+      }
+
+      // 3) wait until we really are in landscape
+      const landscapeReady = () => innerWidth > innerHeight;
+      if (landscapeReady()) promoteToDesktop();
+      else window.addEventListener("resize", function onR(){ if(landscapeReady()){ window.removeEventListener("resize", onR); promoteToDesktop(); }});
+    });
+  
+  }
+
+  /* ---------- once rotated we behave like desktop ----------------- */
+  function promoteToDesktop () {
+    // mobilePrompt.style.display  = "none";
+    // desktopPrompt.style.display = "";
+    handleDesktop();
+  }
+
+  /* ---------- Check portrait ----------------- */
+
+  function isPhonePortrait() {
+    return window.matchMedia('(orientation: portrait) and (max-width: 900px)').matches;
+  }
+
+  /* ---------- decide initial branch ------------------------------- */
+  console.log("Which it decides", isMobile && isPhonePortrait())
+  if (isMobile && isPhonePortrait()){
+    handleMobilePortrait();
+  }else{
+     handleDesktop();
+  }                                     
+</script>
+</body>
+</html>
+

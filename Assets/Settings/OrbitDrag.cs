@@ -4,7 +4,7 @@ using Cinemachine;
 public class OrbitDrag : MonoBehaviour
 {
     public CinemachineFreeLook freeLook;
-    public float sensitivity = 5f;
+    public float sensitivity = 0.1f;
     public int mouseButton = 1; // 1 = right mouse button
 
     public float xDefault = 90;
