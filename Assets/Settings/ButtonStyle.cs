@@ -2,19 +2,21 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using System.Collections;
 using UnityEngine.UI;
+using TMPro;
 
 [RequireComponent(typeof(RectTransform))]
 public class ButtonStyle : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     public Button button;
     public Transform target;
+    public TextMeshProUGUI textMeshProUGUI;
     public NavigationManager navigationManager;
 
     public void GotoTarget()
     {
         if (navigationManager.LastClickedButton)
         {
-            navigationManager.LastClickedButton.Off();        
+            navigationManager.LastClickedButton.Off();
         }
 
         On();
@@ -22,9 +24,10 @@ public class ButtonStyle : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         navigationManager.LastClickedButton = this;
 
         targetImage.color = OnColor;
+        textMeshProUGUI.color = TextOnColor;
         navigationManager.GoTo(target);
     }
-
+#if UNITY_EDITOR
     [UnityEngine.ContextMenu("get grphic")]
     public void c988853()
     {
@@ -32,8 +35,17 @@ public class ButtonStyle : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         button = GetComponent<Button>();
     }
 
+    [UnityEngine.ContextMenu("Get textMeshProUGUI")]
+    public void c749563()
+    {
+        textMeshProUGUI = GetComponentInChildren<TextMeshProUGUI>();
+        Off();
+    }
+#endif
+
     public Image targetImage;
     public Color OnColor, OffColor;
+    public Color TextOnColor, TextOffColor;
 
     public Vector2 OnEnter;
     public Vector2 Default;
@@ -71,6 +83,7 @@ public class ButtonStyle : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     {
         StartSize(Default);
         targetImage.color = OffColor;
+        textMeshProUGUI.color = TextOffColor;
     }
 
     void StartSize(Vector2 target)
