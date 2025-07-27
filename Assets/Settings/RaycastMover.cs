@@ -10,6 +10,7 @@ public class RaycastMover : MonoBehaviour
     public NavMeshAgent agent;                       // NavMesh movement
     public PlayerMovement playerMovement;            // Manual controller to disable
     public Vector3 IndicatorOffset;                  // Adjust indicator Y position
+    public LayerMask floorLayer;                     // Only allow floor clicks
 
     void Awake()
     {
@@ -35,28 +36,34 @@ public class RaycastMover : MonoBehaviour
 
     void Update()
     {
-    #if UNITY_EDITOR || UNITY_STANDALONE
+        HandleClickOrTouch();
+    }
+
+    void HandleClickOrTouch()
+    {
+#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
         if (Input.GetMouseButtonDown(0) && !EventSystem.current.IsPointerOverGameObject(-1))
         {
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             Click(ray);
         }
-    #elif UNITY_ANDROID || UNITY_IOS
+#elif UNITY_ANDROID || UNITY_IOS
         if (Input.touchCount > 0)
         {
             Touch touch = Input.GetTouch(0);
-            if (touch.phase == TouchPhase.Ended && touch.deltaPosition.magnitude < 5f && !EventSystem.current.IsPointerOverGameObject(touch.fingerId))
+            if (touch.phase == TouchPhase.Began && !EventSystem.current.IsPointerOverGameObject(touch.fingerId))
             {
                 Ray ray = Camera.main.ScreenPointToRay(touch.position);
                 Click(ray);
             }
         }
-#endif  
+#endif
     }
 
     public void Click(Ray ray)
     {
-        if (!Physics.Raycast(ray, out RaycastHit hit))
+        // Raycast only hits floor layer
+        if (!Physics.Raycast(ray, out RaycastHit hit, 100f, floorLayer))
             return;
 
         // Snap to closest NavMesh point (within 10 units)
