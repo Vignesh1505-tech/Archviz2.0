@@ -8,19 +8,16 @@ public class FakeVerticalLayoutGroup : MonoBehaviour
     public Transform OriginObject;
     public List<Transform> OtherObjects;
 
-    public Vector2 Step; // Positive Y = Downward
+    public Vector2 Step; // Upward
 
     public float SlideDuration = 0.3f;
 
     public Image ToggleImage;
     public Sprite On, Off;
 
-    public CanvasGroup canvasGroup;
-
     void Start()
     {
         OtherObjects.RemoveAll(x => x.gameObject.activeInHierarchy == false);
-        Step.y = Mathf.Abs(Step.y); // Ensure downward direction
         Open();
     }
 
@@ -50,8 +47,7 @@ public class FakeVerticalLayoutGroup : MonoBehaviour
         for (int i = 0; i < OtherObjects.Count; i++)
         {
             starts.Add(OtherObjects[i].position);
-            Vector3 offset = (opening ? new Vector3(Step.x, Step.y, 0) * i : Vector3.zero);
-            Vector3 target = OriginObject.position - offset; // OPEN DOWNWARD
+            Vector3 target = OriginObject.position + (opening ? new Vector3(Step.x, Step.y, 0) * i : Vector3.zero);
             targets.Add(target);
         }
 
@@ -78,6 +74,8 @@ public class FakeVerticalLayoutGroup : MonoBehaviour
         canvasGroup.alpha = endAlpha;
         canvasGroup.blocksRaycasts = opening;
     }
+
+    public CanvasGroup canvasGroup;
 
 #if UNITY_EDITOR
     [UnityEngine.ContextMenu("flip")]
