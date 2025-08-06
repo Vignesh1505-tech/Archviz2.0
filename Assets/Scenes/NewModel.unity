@@ -11652,6 +11652,8 @@ MonoBehaviour:
   floorLayer:
     serializedVersion: 2
     m_Bits: 256
+  maxTapTime: 0.2
+  maxTapDistance: 20
 --- !u!143 &1152878342
 CharacterController:
   m_ObjectHideFlags: 0

@@ -1,4 +1,4 @@
-// using System.Collections;
+﻿// using System.Collections;
 // using UnityEngine;
 // using UnityEngine.AI;
 // using UnityEngine.EventSystems;
@@ -112,6 +112,15 @@ public class RaycastMover : MonoBehaviour
     public Vector3 IndicatorOffset;                  // Adjust indicator Y position
     public LayerMask floorLayer;                     // Only allow floor clicks
 
+    [Header("Tap-vs-Drag Settings (Mobile)")]
+    [Tooltip("Max time (seconds) for a touch to count as a tap")]
+    public float maxTapTime = 0.2f;
+    [Tooltip("Max distance (pixels) for a touch to count as a tap")]
+    public float maxTapDistance = 20f;
+
+    private float touchStartTime;
+    private Vector2 touchStartPos;
+
     void Awake()
     {
         if (MoveIndicator != null)
@@ -147,14 +156,33 @@ public class RaycastMover : MonoBehaviour
             Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
             Click(ray);
         }
-#elif UNITY_ANDROID || UNITY_IOS
-        if (Input.touchCount > 0)
+#elif UNITY_ANDROID || UNITY_IOS || UNITY_WEBGL
+        if (Input.touchCount == 1)
         {
-            Touch touch = Input.GetTouch(0);
-            if (touch.phase == TouchPhase.Began && !EventSystem.current.IsPointerOverGameObject(touch.fingerId))
+            Touch t = Input.GetTouch(0);
+
+            // ignore UI
+            if (EventSystem.current.IsPointerOverGameObject(t.fingerId))
+                return;
+
+            if (t.phase == TouchPhase.Began)
             {
-                Ray ray = Camera.main.ScreenPointToRay(touch.position);
-                Click(ray);
+                // start timing & position
+                touchStartTime = Time.time;
+                touchStartPos  = t.position;
+            }
+            else if (t.phase == TouchPhase.Ended)
+            {
+                float dt    = Time.time - touchStartTime;
+                float dist  = Vector2.Distance(t.position, touchStartPos);
+
+                // only treat as a tap if it's quick and hasn’t moved far
+                if (dt <= maxTapTime && dist <= maxTapDistance)
+                {
+                    Ray ray = Camera.main.ScreenPointToRay(t.position);
+                    Click(ray);
+                }
+                // else it was a drag → do nothing here (cameraLook handles rotation)
             }
         }
 #endif
