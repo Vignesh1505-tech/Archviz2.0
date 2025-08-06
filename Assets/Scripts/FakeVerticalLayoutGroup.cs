@@ -8,12 +8,14 @@ public class FakeVerticalLayoutGroup : MonoBehaviour
     public Transform OriginObject;
     public List<Transform> OtherObjects;
 
-    public Vector2 Step; // Upward
+    public Vector2 Step; // Step.y should be positive for downward layout
 
     public float SlideDuration = 0.3f;
 
     public Image ToggleImage;
     public Sprite On, Off;
+
+    public CanvasGroup canvasGroup;
 
     void Start()
     {
@@ -46,8 +48,12 @@ public class FakeVerticalLayoutGroup : MonoBehaviour
 
         for (int i = 0; i < OtherObjects.Count; i++)
         {
-            starts.Add(OtherObjects[i].position);
-            Vector3 target = OriginObject.position + (opening ? new Vector3(Step.x, Step.y, 0) * i : Vector3.zero);
+            Vector3 start = OtherObjects[i].localPosition;
+            Vector3 target = opening
+                ? new Vector3(0, -Step.y * (i + 1), 0) // downward from origin
+                : Vector3.zero;
+
+            starts.Add(start);
             targets.Add(target);
         }
 
@@ -60,8 +66,9 @@ public class FakeVerticalLayoutGroup : MonoBehaviour
             float t = time / SlideDuration;
             for (int i = 0; i < OtherObjects.Count; i++)
             {
-                OtherObjects[i].position = Vector3.Lerp(starts[i], targets[i], t);
+                OtherObjects[i].localPosition = Vector3.Lerp(starts[i], targets[i], t);
             }
+
             canvasGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, t);
             time += Time.deltaTime;
             yield return null;
@@ -69,17 +76,16 @@ public class FakeVerticalLayoutGroup : MonoBehaviour
 
         for (int i = 0; i < OtherObjects.Count; i++)
         {
-            OtherObjects[i].position = targets[i];
+            OtherObjects[i].localPosition = targets[i];
         }
+
         canvasGroup.alpha = endAlpha;
         canvasGroup.blocksRaycasts = opening;
     }
 
-    public CanvasGroup canvasGroup;
-
 #if UNITY_EDITOR
     [UnityEngine.ContextMenu("flip")]
-    public void c459066()
+    public void FlipOrder()
     {
         OtherObjects.Reverse();
     }
