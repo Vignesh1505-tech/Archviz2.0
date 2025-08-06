@@ -87,7 +87,8 @@ public class FPSCamera : MonoBehaviour
         float scroll = Input.GetAxis("Mouse ScrollWheel");
         if (Mathf.Abs(scroll) > 0.001f)
             targetFOV -= scroll * zoomSpeed;
-#elif UNITY_IOS || UNITY_ANDROID
+#endif
+#if UNITY_IOS || UNITY_ANDROID  || UNITY_WEBGL
         // Pinch on mobile
         if (Input.touchCount == 2)
         {
