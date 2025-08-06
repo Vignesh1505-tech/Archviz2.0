@@ -518,6 +518,7 @@ MonoBehaviour:
   agent: {fileID: 1795342533}
   backgroundController: {fileID: 122819951}
   CeilingHolder: {fileID: 1741339073}
+  fpsCamera: {fileID: 142653005}
   raycastMover: {fileID: 1152878341}
   livingRoomTarget: {fileID: 2081929378}
   bedroomTarget: {fileID: 1840245454}
@@ -1371,7 +1372,7 @@ MonoBehaviour:
   minFOV: 15
   maxFOV: 60
   smoothTime: 0.1
-  vcam: {fileID: 0}
+  vcam: {fileID: 142653003}
 --- !u!1 &152419951
 GameObject:
   m_ObjectHideFlags: 0

@@ -27,6 +27,8 @@ public class CameraLook : MonoBehaviour
     private Vector2 currentDelta = Vector2.zero;
     private Vector2 deltaVelocity = Vector2.zero;
 
+
+
     void LateUpdate()
     {
         HandleMouseInput();
@@ -143,5 +145,13 @@ public class CameraLook : MonoBehaviour
         Ray ray = Camera.main.ScreenPointToRay(Input.GetTouch(0).position);
 #endif
         raycastMover.Click(ray);
+    }
+
+    public void ResetView()
+    {
+        rotationX = 0f;
+        currentDelta = Vector2.zero;
+        deltaVelocity = Vector2.zero;
+        transform.localRotation = Quaternion.identity;
     }
 }

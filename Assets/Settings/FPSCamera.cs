@@ -28,6 +28,9 @@ public class FPSCamera : MonoBehaviour
     private float targetFOV;
     private float fovVelocity;
 
+    // Remember the default FOV
+    private float initialFOV;
+
     void Awake()
     {
         // Grab the VCam if you forgot to assign it
@@ -43,6 +46,7 @@ public class FPSCamera : MonoBehaviour
 
         // Initialize our target FOV from the VCam’s lens
         targetFOV = vcam.m_Lens.FieldOfView;
+        initialFOV = targetFOV;
     }
 
     void Update()
@@ -98,5 +102,22 @@ public class FPSCamera : MonoBehaviour
 #endif
         // Clamp into your allowed range
         targetFOV = Mathf.Clamp(targetFOV, minFOV, maxFOV);
+    }
+
+    /// <summary>
+    /// Call this whenever you switch *back* into First-Person view.
+    /// Resets zoom and makes the camera face forward.
+    /// </summary>
+    public void ResetView()
+    {
+        // Reset zoom
+        targetFOV = initialFOV;
+        fovVelocity = 0f;
+        var lens = vcam.m_Lens;
+        lens.FieldOfView = initialFOV;
+        vcam.m_Lens = lens;
+
+        // Reset orientation to face straight ahead
+        transform.rotation = Target.rotation;
     }
 }

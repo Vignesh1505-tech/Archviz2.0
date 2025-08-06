@@ -127,6 +127,10 @@ public class NavigationManager : MonoBehaviour
     public BackgroundController backgroundController;
     public GameObject CeilingHolder;
 
+    [Header("FPS Camera Script")]                       // ← NEW
+    [Tooltip("Drag in the FPSCamera component here")]   // ← NEW
+    public FPSCamera fpsCamera;                          // ← NEW
+
     [Header("Raycast Controller")]
     public RaycastMover raycastMover;
 
@@ -161,7 +165,6 @@ public class NavigationManager : MonoBehaviour
         agent.SetDestination(target.position);
     }
 
- 
     public void GoToTopView()
     {
         FirstPersonCamera.SetActive(false);
@@ -173,12 +176,15 @@ public class NavigationManager : MonoBehaviour
     public void GoToFirstPersonView()
     {
         backgroundController.UseColor = false;
-        FirstPersonCamera.gameObject.SetActive(true);
-        TopdownCamera.gameObject.SetActive(false);
+        FirstPersonCamera.SetActive(true);
+        TopdownCamera.SetActive(false);
         CeilingHolder.SetActive(true);
 
-        // if (raycastMover != null)
-        //     raycastMover.isTopViewActive = false;
+        if (fpsCamera != null)
+            fpsCamera.ResetView();
+
+        if (cameraLook != null)
+            cameraLook.ResetView();
     }
 
     void Update()
